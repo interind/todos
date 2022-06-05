@@ -25,6 +25,7 @@ function TodoList(props) {
                   type="button"
                   className="button is-danger is-fullwidth"
                   title="Удалить"
+                  onClick={props.delete.bind(null, item.key)}
                 >
                   &#9746;
                 </button>

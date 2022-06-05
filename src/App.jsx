@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { HashRouter, Routes, Route, NavLink } from 'react-router-dom';
 import TodoAdd from "./components/TodoAdd";
 import TodoList from "./components/TodoList";
 
@@ -29,6 +30,7 @@ class App extends Component {
     super(props);
     this.state = {data : initialData};
     this.setDone = this.setDone.bind(this);
+    this.delete = this.delete.bind(this);
     this.add = this.add.bind(this);
   }
 
@@ -36,7 +38,11 @@ class App extends Component {
     this.state.data.push(deed);
     this.setState((state) => ({}));
   }
-
+  
+  delete(key) {
+    const newData = this.state.data.filter((el) => el.key !== key);
+    this.setState((state) => ({data: newData}));
+  }
   setDone(key) {
     const deed = this.state.data.find((current) => current.key === key);
     if (deed) {
@@ -44,22 +50,48 @@ class App extends Component {
     }
     this.setState((state) => ({}));
   }
+    getActive({ isActive }) {
+        return 'navbar-item is-uppercase' +
+                (!isActive ? 'is-active' : '');
+    }
+
 
   render() {
     return (
-      <div>
+      <HashRouter>
         <nav className="navbar is-light">
           <div className="navbar-brand">
-            <span className="navbar-item is-uppercase">
+            <NavLink
+              to="/"
+              className={this.getActive}
+            >
               Todos
-            </span>
+            </NavLink>
+          </div>
+          <div className="navbar-menu">
+            <div className="navbar-start">
+              <NavLink
+                to="/add"
+                className={this.getActive}
+              >
+                Создать дело
+              </NavLink>
+            </div>
           </div>
         </nav>
         <main className="content px-6 mt-6">
-          <TodoList list={this.state.data} setDone={this.setDone}/>
-          <TodoAdd add={this.add} />
+          <Routes>
+            <Route path="/" exact element={
+              <TodoList list={this.state.data}
+                        setDone={this.setDone}
+                        delete={this.delete} />
+            } />
+            <Route path="/add" exact element={
+                <TodoAdd add={this.add} />
+              } />
+          </Routes>
         </main>
-      </div>
+      </HashRouter>
     );
   }
 }
