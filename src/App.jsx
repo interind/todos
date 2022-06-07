@@ -1,6 +1,7 @@
 import { Component } from "react";
 import { HashRouter, Routes, Route, NavLink } from 'react-router-dom';
 import TodoAdd from "./components/TodoAdd";
+import TodoDetail from "./components/TodoDetail";
 import TodoList from "./components/TodoList";
 
 const date1 = new Date(2021, 7, 19, 14, 5);
@@ -32,13 +33,19 @@ class App extends Component {
     this.setDone = this.setDone.bind(this);
     this.delete = this.delete.bind(this);
     this.add = this.add.bind(this);
+    this.getDeed = this.getDeed.bind(this);
+  }
+
+  getDeed(key) {
+    key = +key;
+    return this.state.data.find((current) => current.key === key);
   }
 
   add(deed) {
     this.state.data.push(deed);
     this.setState((state) => ({}));
   }
-  
+
   delete(key) {
     const newData = this.state.data.filter((el) => el.key !== key);
     this.setState((state) => ({data: newData}));
@@ -85,10 +92,13 @@ class App extends Component {
               <TodoList list={this.state.data}
                         setDone={this.setDone}
                         delete={this.delete} />
-            } />
+              }
+            />
             <Route path="/add" exact element={
                 <TodoAdd add={this.add} />
-              } />
+              }
+            />
+            <Route path="/:key" element={<TodoDetail getDeed={this.getDeed} />} />
           </Routes>
         </main>
       </HashRouter>
