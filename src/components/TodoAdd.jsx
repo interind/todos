@@ -1,8 +1,10 @@
-import { Component } from "react";
+import { Component } from 'react';
+import { Navigate } from 'react-router-dom';
 
 class TodoAdd extends Component {
   constructor(props) {
     super(props);
+    this.state = {redirect: false};
     this.handleTitleChange = this.handleTitleChange.bind(this);
     this.handleDescChange = this.handleDescChange.bind(this);
     this.handleImageChange = this.handleImageChange.bind(this);
@@ -50,9 +52,11 @@ class TodoAdd extends Component {
     this.props.add(newDeed);
     this.clearFormData();
     evt.target.reset();
+    this.setState((state) => ({ redirect: true }));
   }
   render() {
-    return (
+    return ( this.state.redirect ?
+      <Navigate to="/" /> :
       <section>
         <h1>Создание нового дела</h1>
         <form onSubmit={this.handleFormSubmit}>
