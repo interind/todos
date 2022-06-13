@@ -5,6 +5,8 @@ import TodoAdd from "./components/TodoAdd";
 import TodoDetail from "./components/TodoDetail";
 import TodoList from "./components/TodoList";
 import Register from "./components/Register";
+import Login from "./components/Login";
+import Logout from "./components/Logout";
 import fireBaseApp from './utils/firebase';
 
 const date1 = new Date(2021, 7, 19, 14, 5);
@@ -130,6 +132,22 @@ class App extends Component {
                 Зарегистрироваться
               </NavLink>
             )}
+            {!this.state.currentUser && (
+              <NavLink
+                to="/login"
+                className={this.getActive}
+              >
+                Войти
+              </NavLink>
+            )}
+            {this.state.currentUser && (
+              <NavLink
+                to="/logout"
+                className={this.getActive}
+              >
+                Выйти
+              </NavLink>
+            )}
             </div>
           </div>
         </nav>
@@ -147,6 +165,14 @@ class App extends Component {
             />
             <Route path="/register" exact element={
                 <Register currentUser={this.state.currentUser} />
+              }
+            />
+            <Route path="/login" exact element={
+                <Login currentUser={this.state.currentUser} />
+              }
+            />
+            <Route path="/logout" exact element={
+                <Logout currentUser={this.state.currentUser} />
               }
             />
             <Route path="/:key" element={<TodoDetail getDeed={this.getDeed} />} />
