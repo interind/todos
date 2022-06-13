@@ -1,12 +1,14 @@
 import { Component } from "react";
 import { HashRouter, Routes, Route, NavLink } from 'react-router-dom';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import TodoAdd from "./components/TodoAdd";
 import TodoDetail from "./components/TodoDetail";
 import TodoList from "./components/TodoList";
+import Register from "./components/Register";
+import fireBaseApp from './utils/firebase';
 
 const date1 = new Date(2021, 7, 19, 14, 5);
 const date2 = new Date(2021, 7, 19, 15, 23);
-
 const initialData = [
   {
     title: 'Изучить React',
@@ -29,11 +31,26 @@ const initialData = [
 class App extends Component {
   constructor(props) {
     super(props);
-    this.state = {data : initialData};
+    this.state = {
+      data : initialData,
+      showMenu: false,
+      currentUser: undefined
+    };
     this.setDone = this.setDone.bind(this);
+    this.showMenu = this.showMenu.bind(this);
     this.delete = this.delete.bind(this);
     this.add = this.add.bind(this);
     this.getDeed = this.getDeed.bind(this);
+    this.authStateChanged = this.authStateChanged.bind(this);
+  }
+
+  showMenu(evt) {
+    evt.preventDefault();
+    this.setState((state) => ({ showMenu: !state.showMenu }));
+  }
+
+  authStateChanged(user) {
+    this.setState((state) => ({currentUser: user}));
   }
 
   getDeed(key) {
@@ -62,6 +79,9 @@ class App extends Component {
                 (!isActive ? 'is-active' : '');
     }
 
+    componentDidMount() {
+      onAuthStateChanged(getAuth(fireBaseApp), this.authStateChanged);
+    }
 
   render() {
     return (
@@ -72,17 +92,44 @@ class App extends Component {
               to="/"
               className={this.getActive}
             >
-              Todos
+              {this.state.currentUser ?
+                this.state.currentUser.email :
+                'Todos'
+              }
             </NavLink>
+            <a
+              href="/"
+              className={this.state.showMenu ?
+                'navbar-burger is-active' :
+                'navbar-burger'
+              }
+              onClick={this.showMenu}>
+                <span></span>
+                <span></span>
+                <span></span>
+              </a>
           </div>
-          <div className="navbar-menu">
+          <div className={this.state.showMenu ?
+            'navbar-menu is-active' :
+            'navbar-menu'
+          }>
             <div className="navbar-start">
+            {this.state.currentUser && (
               <NavLink
                 to="/add"
                 className={this.getActive}
               >
                 Создать дело
               </NavLink>
+            )}
+            {!this.state.currentUser && (
+              <NavLink
+                to="/register"
+                className={this.getActive}
+              >
+                Зарегистрироваться
+              </NavLink>
+            )}
             </div>
           </div>
         </nav>
@@ -96,6 +143,10 @@ class App extends Component {
             />
             <Route path="/add" exact element={
                 <TodoAdd add={this.add} />
+              }
+            />
+            <Route path="/register" exact element={
+                <Register currentUser={this.state.currentUser} />
               }
             />
             <Route path="/:key" element={<TodoDetail getDeed={this.getDeed} />} />

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import '../node_modules/bulma/css/bulma.css';
+import './utils/firebase';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
